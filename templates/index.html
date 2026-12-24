@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dental caries check</title>
+<style>
+  :root { --bg:#eef6f5; --card:#fff; --ink:#12343b; --accent:#0f766e; --warn:#a4343a; color-scheme:light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e2226; --card:#16333a; --ink:#e6f4f2; --accent:#2a9d8f; --warn:#ff9a9f; } }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 "Avenir Next", system-ui, sans-serif; }
+  main { max-width:30rem; margin:0 auto; padding:2rem 1.25rem; }
+  h1 { font-size:2rem; line-height:1.2; }
+  form, .result { background:var(--card); border-radius:12px; padding:1.25rem; margin-bottom:1rem; }
+  input { display:block; width:100%; margin-bottom:1rem; }
+  button { width:100%; padding:.8rem; border:0; border-radius:8px; background:var(--accent); color:#fff; font:600 1rem inherit; cursor:pointer; }
+  img { display:block; max-width:100%; border-radius:8px; }
+  .warn, .error { color:var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Check a tooth photo for caries</h1>
+  <p>Take a close, well-lit photo of your teeth, or pick one from your gallery.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="photo" accept="image/jpeg,image/png" required>
+    <button>Check photo</button>
+  </form>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if photo %}
+  <div class="result">
+    <img src="{{ photo }}" alt="The photo you uploaded">
+    {% if caries %}<h2 class="warn">Possible caries</h2>{% else %}<h2>No caries detected</h2>{% endif %}
+    <p>Model's caries score: {{ score }} out of 100</p>
+  </div>
+  {% endif %}
+  <p><small>This is a student screening tool, not a diagnosis. It can miss caries, so see a dentist for a proper check.</small></p>
+</main>
+</body>
+</html>
